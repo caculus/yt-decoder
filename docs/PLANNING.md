@@ -57,7 +57,8 @@ URL
 |------|--------|
 | **M1** | CLI：`import URL` → caption 快徑 + 音訊 + JSON；無 Web 播放器 |
 | **M2** | Whisper fallback、自動字幕品質警告、`retranscribe-range` 契約、yt-dlp 打包 |
-| **M3** | 可選 360p mp4、簡易本機 preview UI（或仍只 CLI + 英聽君） |
+| **M3a** | 提案 A 極簡本機單頁（`yt-decoder serve`）：匯入 + 進度；**不做**頁內播放／筆記 |
+| **M3b+** | 可選 360p mp4、簡易 preview（延後） |
 
 ---
 
@@ -293,10 +294,21 @@ python /path/to/yingtingjun/transcribe.py uploads/{stem}.m4a \
 - [x] yt-dlp pin + 安裝說明（brew / pip /  bundled）
 - [x] `--yingtingjun` 路徑設定
 
-### M3 — 可選影片
+### M3 — 極簡 UI + 可選影片
+
+#### M3a — 提案 A（極簡本機單頁）✅ 決策 2026-08-27
+
+- [x] `yt-decoder serve`（預設 port **8766**，避開英聽君 8765）
+- [x] 單頁：URL + mode + skip-translate；outdir 固定預設
+- [x] SSE 匯入進度；同時僅一個 job
+- [x] 完成後**文字提示**開英聽君（不自動開英聽君、不做頁內播放）
+- [x] 依賴：`starlette` + `uvicorn`
+- [x] **不做**：影片下載、頁內 preview、片庫、筆記／詞典／重辨
+
+#### M3b+ — 可選影片（延後）
 
 - [ ] `--download-video` 低清 mp4
-- [ ] 簡易 preview（`<video>` + 文稿，或 defer 全給英聽君）
+- [ ] 簡易 preview（`<video>` + 文稿）
 - [ ] 音畫同步策略（單一 master 媒體元素）
 
 ---

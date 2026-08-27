@@ -17,7 +17,8 @@ YouTube URL  →  [yt-decoder]  →  uploads/*.m4a + output/*.json
 | M0 | 規劃 + repo 骨架 | ✅ 完成 |
 | M1 | probe + caption 快徑 + 音訊 + JSON | ✅ 完成 |
 | M2 | Whisper fallback、自動字幕警告 | ✅ 完成 |
-| M3 | 可選低清 mp4 + 本機 preview | 未開始 |
+| M3a | 極簡本機匯入 UI（`serve`） | ✅ 完成 |
+| M3b+ | 可選低清 mp4 + preview | 未開始 |
 
 完整規格見 [`docs/PLANNING.md`](docs/PLANNING.md)。
 
@@ -34,10 +35,23 @@ YouTube URL  →  [yt-decoder]  →  uploads/*.m4a + output/*.json
 cd yt-decoder
 python3 -m venv .venv
 source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -e ".[dev,ytdlp]"
+pip install -e ".[dev,ytdlp,web]"
 ```
 
-## 用法（M1 目標）
+## 用法
+
+### 極簡本機 UI（提案 A）
+
+```bash
+pip install -e ".[web,ytdlp]"
+yt-decoder serve
+# → http://127.0.0.1:8766/
+```
+
+單頁：貼 URL、選 mode、可略過翻譯 → 看進度 → 完成後依文字提示到英聽君載入。  
+預設寫入 `~/Documents/Yingtingjun/data`；`--no-open` 可不要自動開瀏覽器。
+
+### CLI
 
 ```bash
 # 探測影片 metadata 與字幕軌
@@ -48,7 +62,7 @@ yt-decoder import "https://www.youtube.com/watch?v=..." \
   --outdir ~/Documents/Yingtingjun/data
 ```
 
-匯入成功後，開啟英聽君 → 選擇對應 `{stem}.m4a` 即可載入雙語文稿。
+匯入成功後，開啟英聽君 → 選擇對應音檔即可載入雙語文稿。
 
 ### 常用選項
 

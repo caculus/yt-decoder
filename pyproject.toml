@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "yt-decoder"
-version = "0.2.0"
+version = "0.3.0"
 description = "YouTube URL → Yingtingjun-compatible bilingual transcript + audio"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -27,14 +27,18 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=8.0"]
+dev = ["pytest>=8.0", "httpx>=0.27"]
 ytdlp = ["yt-dlp>=2025.10.14"]
+web = ["starlette>=0.37", "uvicorn>=0.27"]
 
 [project.scripts]
 yt-decoder = "yt_decoder.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["yt_decoder"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"yt_decoder/web/static/index.html" = "yt_decoder/web/static/index.html"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

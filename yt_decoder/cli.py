@@ -1,4 +1,4 @@
-"""CLI entry: probe / import."""
+"""CLI entry: probe / import / serve."""
 
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ from yt_decoder.import_video import run_import
 from yt_decoder.probe import probe_url
 from yt_decoder.types import ImportOptions
 from yt_decoder.util import UrlError, default_outdir, normalize_youtube_url
+
+DEFAULT_SERVE_PORT = 8766
 
 
 def _add_yingtingjun_arg(parser: argparse.ArgumentParser) -> None:
@@ -82,7 +84,7 @@ def _build_parser() -> argparse.ArgumentParser:
     imp.add_argument(
         "--download-video",
         action="store_true",
-        help="Also download low-res mp4 (M3)",
+        help="Also download low-res mp4 (M3b+)",
     )
     imp.add_argument(
         "--max-duration",
@@ -91,6 +93,27 @@ def _build_parser() -> argparse.ArgumentParser:
         help=f"Max duration in seconds (default: {DEFAULT_MAX_DURATION_SEC})",
     )
     _add_yingtingjun_arg(imp)
+
+    serve = sub.add_parser("serve", help="Open minimal local import UI (Proposal A)")
+    serve.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    serve.add_argument(
+        "--port",
+        type=int,
+        default=DEFAULT_SERVE_PORT,
+        help=f"Port (default: {DEFAULT_SERVE_PORT})",
+    )
+    serve.add_argument(
+        "--outdir",
+        type=Path,
+        default=None,
+        help="Output root (default: ~/Documents/Yingtingjun/data)",
+    )
+    serve.add_argument(
+        "--no-open",
+        action="store_true",
+        help="Do not open browser automatically",
+    )
+    _add_yingtingjun_arg(serve)
     return parser
 
 
@@ -116,7 +139,7 @@ def cmd_probe(args: argparse.Namespace) -> int:
 
 def cmd_import(args: argparse.Namespace) -> int:
     if args.download_video:
-        print("錯誤：--download-video 將在 M3 實作", file=sys.stderr)
+        print("錯誤：--download-video 尚未實作（M3b+）", file=sys.stderr)
         return 2
 
     try:
@@ -147,6 +170,26 @@ def cmd_import(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    try:
+        from yt_decoder.web.app import run_server
+    except ImportError:
+        print(
+            "錯誤：缺少 web 依賴。請執行：pip install -e \".[web]\"",
+            file=sys.stderr,
+        )
+        return 2
+
+    run_server(
+        host=args.host,
+        port=args.port,
+        outdir=args.outdir or default_outdir(),
+        yingtingjun_root=_resolve_yingtingjun_arg(args.yingtingjun),
+        open_browser=not args.no_open,
+    )
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -155,6 +198,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_probe(args)
     if args.command == "import":
         return cmd_import(args)
+    if args.command == "serve":
+        return cmd_serve(args)
     parser.error(f"unknown command: {args.command}")
     return 2
 
